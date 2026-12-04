@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f7f2">
+    <title>MooDx | Livestock disease diagnosis</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="MooDx home">
+        <span class="brand-mark" aria-hidden="true">M</span>
+        <span>MooDx</span>
+      </a>
+      <span class="header-note">A learning tool for livestock health</span>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">LIVESTOCK HEALTH · EDUCATIONAL TOOL</p>
+        <h1 id="page-title">Livestock disease diagnosis</h1>
+        <p class="intro-copy">Explore how animal details and reported symptoms relate to five diseases in a trained statistical model.</p>
+        <p class="notice"><strong>Educational only: this site is not for veterinary diagnosis. A sick animal needs a qualified veterinarian.</strong></p>
+      </section>
+
+      <div class="workspace">
+        <section class="panel input-panel" aria-labelledby="details-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">01 / ANIMAL DETAILS</p>
+              <h2 id="details-title">What are you observing?</h2>
+            </div>
+            <span class="step-badge" aria-hidden="true">01</span>
+          </div>
+
+          <form id="animal-form">
+            <div class="field-row">
+              <label class="field">
+                <span>Animal type</span>
+                <select id="animal" name="animal" required></select>
+              </label>
+              <label class="field">
+                <span>Age <small>(years)</small></span>
+                <input id="age" name="age" type="number" min="0" step="any" value="3" required>
+              </label>
+              <label class="field">
+                <span>Temperature <small>(°F)</small></span>
+                <input id="temperature" name="temperature" type="number" step="any" value="102.5" required>
+              </label>
+            </div>
+
+            <fieldset class="symptom-fieldset">
+              <legend>Reported symptoms <span id="symptom-count" class="count-pill">0 selected</span></legend>
+              <p class="field-hint">Choose all that apply. Select at least 3 to view the model estimate.</p>
+              <div id="symptoms" class="symptom-grid"></div>
+            </fieldset>
+          </form>
+
+          <p id="form-status" class="form-status" role="status" aria-live="polite">Select at least 3 symptoms to see an estimate.</p>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-title">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">02 / MODEL OUTPUT</p>
+              <h2 id="result-title">Probability estimates</h2>
+            </div>
+            <span class="result-icon" aria-hidden="true">↗</span>
+          </div>
+          <p class="result-intro">The chart compares the model’s estimated probabilities across all five diseases. It is not a diagnosis.</p>
+          <div id="probability-chart" class="probability-chart" aria-live="polite" hidden>
+            <ol id="probability-list" class="probability-list"></ol>
+            <p class="chart-caption">Estimates are generated from the selected details and symptoms.</p>
+          </div>
+          <div id="chart-placeholder" class="chart-placeholder" aria-hidden="true">
+            <span class="placeholder-icon">＋</span>
+            <span>Your probability chart will appear here</span>
+            <span class="placeholder-subtitle">Select 3 or more symptoms to begin</span>
+          </div>
+          <p id="app-error" class="app-error" role="alert" hidden></p>
+        </section>
+      </div>
+
+      <section class="lower-grid">
+        <article class="panel model-panel" aria-labelledby="model-title">
+          <p class="eyebrow">HOW IT WORKS</p>
+          <h2 id="model-title">A weighted model, made explainable</h2>
+          <p>For each disease, multinomial logistic regression adds a disease-specific intercept to the weighted evidence from symptoms, animal type, age, and temperature. A softmax then turns the five scores (logits) into probabilities that sum to 100%.</p>
+          <div class="formula" aria-label="Disease score equals intercept plus weighted evidence; probability equals the softmax of all disease scores">
+            <span><b>Score</b><sub>d</sub> = <b>Intercept</b><sub>d</sub> + Σ <b>Weight</b><sub>d, feature</sub> × <b>Evidence</b><sub>feature</sub></span>
+            <span><b>Probability</b><sub>d</sub> = softmax(<b>Score</b><sub>all diseases</sub>)</span>
+          </div>
+          <dl class="parameter-list">
+            <div><dt>Intercept</dt><dd>A disease-specific starting score.</dd></div>
+            <div><dt>Weight</dt><dd>How strongly a feature moves that disease’s score, learned from training data with regularization.</dd></div>
+            <div><dt>Evidence</dt><dd>Selected symptoms as 0/1 indicators; animal type as a one-hot category; age and temperature standardized using training-set averages and scales.</dd></div>
+            <div><dt>Softmax</dt><dd>Converts all five scores into a normalized probability distribution.</dd></div>
+          </dl>
+          <p class="model-selection">Model selection used stratified five-fold cross-validation on the development portion only. Age and temperature were standardized within each training fold.</p>
+        </article>
+
+        <article class="panel evaluation-panel" aria-labelledby="evaluation-title">
+          <p class="eyebrow">LOCKED-TEST EVALUATION</p>
+          <h2 id="evaluation-title">How the model performed</h2>
+          <p id="evaluation-summary" class="evaluation-summary">Aggregate results on a stratified holdout reserved before model development.</p>
+          <div id="metrics" class="metrics" aria-live="polite"></div>
+          <p class="metric-note">Average gap is the mean absolute difference between each disease probability and its one-hot correctness indicator across test examples and diseases. By itself, it does not establish whether an individual model is calibrated, overconfident, or underconfident.</p>
+        </article>
+      </section>
+
+      <footer class="site-footer">
+        <p>Dataset: <a href="https://www.kaggle.com/datasets/captaingee/livestock-disease-diagnosis-dataset" target="_blank" rel="noopener noreferrer">Livestock Disease Diagnosis Dataset</a></p>
+        <p>For learning and exploration only. Please contact a qualified veterinarian about animal health concerns.</p>
+      </footer>
+    </main>
+  </body>
+</html>
